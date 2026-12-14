@@ -1,0 +1,292 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank onboarding kit</title>
+<meta name="description" content="Onboard a bank in one command: FDIC profile, sign-in provider, Pulumi SFTP drop, end-to-end smoke test, go-live checklist. Run across every member of a real deposit network.">
+<style>
+/* Shared demo layout, copied from the approved pilots. Keep it; add page-specific rules below it. */
+
+.head{padding:8px 0 0}
+.head h1{margin:40px 0 14px}
+.head .lead{max-width:38em}
+/* verdict: the same 25 cases under the same gate, one square per case */
+.verdict{margin:36px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:18px 24px;border-bottom:1px solid var(--rule)}
+.vhead h2{all:unset;font:300 22px/1.2 var(--serif)}
+.vhead p{margin:0;color:var(--ink-2);font-size:15px}
+.vhead p b{color:var(--ink)}
+.vrow,.arow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em 5.5em;align-items:center;gap:20px;padding:22px 24px}
+.vrow+.vrow{border-top:1px solid var(--rule-soft)}
+.vwho b,.awho b{display:block;font:300 20px/1.2 var(--serif)}
+.vwho span,.awho span{display:block;color:var(--ink-2);font-size:14px;line-height:1.4;margin-top:4px}
+.strip{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px}
+.cell{display:block;aspect-ratio:1;border-radius:4px;border:1.5px solid transparent;transition:transform .2s var(--ease),box-shadow .2s}
+.cell.pass{background:var(--green)}
+.cell.fail{background:var(--paper);border-color:var(--ink)}
+.cell.crit{background:var(--ink)}
+.cell:hover,.cell:focus-visible,.cell.lit{transform:translateY(-3px);box-shadow:0 6px 12px -6px rgb(27 26 23/.5)}
+.vscore b{font:300 44px/1 var(--serif)}
+.vscore span{display:block;color:var(--ink-2);font-size:13px;line-height:1.35;margin-top:4px}
+.gate{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 14px;border-radius:999px;font:500 13px/1 var(--mono);letter-spacing:.06em}
+.gate.go{background:var(--green-wash);color:var(--green)}
+.gate.nogo{background:var(--ink);color:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:14px 24px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid transparent}
+.legend .pass{background:var(--green)}.legend .fail{border-color:var(--ink)}.legend .crit{background:var(--ink)}
+/* page body: content and a side column */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:56px;align-items:start;margin-top:8px}
+.side{position:sticky;top:24px;margin-top:64px;display:grid;gap:22px;font-size:14px;color:var(--ink-2)}
+.side h3{margin:0 0 6px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.side p{margin:0}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.side nav a:hover{color:var(--ink)}
+.side pre{font-size:12px;margin:6px 0 0}
+.point{font-size:17px;max-width:40em;margin:0}
+.point b{font-weight:500}
+.seg{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;margin:0 0 16px;background:#f7f7f5}
+.seg{flex-wrap:nowrap}.seg button{white-space:nowrap}@media (max-width:420px){.seg button{padding:0 10px;font-size:13px}}
+.seg button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--sans);cursor:pointer}
+.seg button span{font-weight:400;opacity:.8}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.n{font-family:var(--mono);font-size:13px}
+.tag{font:400 12px/1 var(--mono);border:1px solid var(--rule);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.tx{max-width:340px}.ch{font-size:13px;color:var(--ink-2);margin-top:4px}
+.v{white-space:nowrap;font-weight:500}
+.v.ok{color:var(--green)}
+.v.bad{white-space:normal;color:var(--ink)}
+.v.bad.crit::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ink);margin-right:6px;vertical-align:1px}
+.why{font-weight:400;font-size:13px;color:var(--ink-2);margin-top:4px;max-width:240px}
+#cases tr.lit td{background:var(--green-wash)}
+#cases tr{scroll-margin-top:24px}
+.abl{border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.arow{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em}
+.arow+.arow{border-top:1px solid var(--rule-soft)}
+.ascore{font:400 15px/1 var(--sans);color:var(--ink-2)}
+.ascore b{font:300 30px/1 var(--serif);color:var(--ink)}
+.ascore span{display:block;font-size:13px;margin-top:4px}
+.note{color:var(--ink-2);font-size:15px;max-width:44em;margin-top:14px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rule div{border:1px solid var(--rule);border-radius:16px;padding:20px 22px;background:#f7f7f5}
+.rule div:last-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rule h3{margin:0 0 6px;font:300 22px/1.2 var(--serif)}
+.rule p{margin:0 0 10px;font-size:15px;opacity:.85}
+.rule ul{margin:0;font-size:15px}
+.rule div:last-child li::marker{color:rgb(244 242 236/.6)}
+.sev{font:500 12px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid var(--rule)}
+.sev-critical{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sev-low{color:var(--ink-2)}
+@media (max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;margin-top:48px;order:2}
+ .vrow{grid-template-columns:minmax(0,1fr) auto;gap:14px 16px}
+ .vrow .strip{grid-column:1/-1;grid-row:2}
+ .vscore{grid-row:3}.vrow .gate{grid-row:3}
+ .arow{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}
+ .arow .strip{grid-column:1/-1;grid-row:2}
+ .ascore{grid-column:2;grid-row:1}
+ .rule{grid-template-columns:1fr}
+}
+@media (max-width:640px){.vrow,.arow{padding:18px}.vhead{padding:16px 18px}.strip{gap:3px}.tx{max-width:none}}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+
+
+/* ---- page-specific ---- */
+.sumbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule)}
+.sumbar div{padding:18px 24px}
+.sumbar div+div{border-left:1px solid var(--rule-soft)}
+.sumbar b{display:block;font:300 40px/1 var(--serif);font-variant-numeric:tabular-nums}
+.sumbar span{display:block;color:var(--ink-2);font-size:13px;line-height:1.35;margin-top:6px}
+.pane{padding:22px 24px}
+.pane[hidden]{display:none}
+.vhead .seg{margin:0}
+.bar{display:block;width:100%;height:54px;border-radius:8px;overflow:hidden}
+.blegend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.blegend span{display:inline-flex;align-items:center;gap:7px}
+.blegend i{width:12px;height:12px;border-radius:3px;border:1px solid var(--ink)}
+.blegend b{color:var(--ink)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.finds div{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--paper)}
+.finds b{display:block;font:300 30px/1 var(--serif)}
+.finds span{display:block;font-size:14px;color:var(--ink-2);margin-top:6px;line-height:1.4}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;display:grid;gap:8px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);cursor:pointer}
+.tile:hover,.tile:focus-visible{border-color:var(--ink)}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper);color:var(--ink)}
+.tw{font:500 14px/1.3 var(--sans)}
+.tp{font:400 12px/1 var(--mono);color:var(--ink-2)}
+.sq{display:flex;gap:3px}
+.sq i{width:14px;height:14px;border-radius:3px}
+.sq i.ok{background:var(--green)}.sq i.bad{border:1.5px solid var(--ink)}
+.tf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.tf .n{font-size:12px;color:var(--ink-2)}
+.tile .gate{min-height:24px;padding:0 9px;font-size:11px;white-space:nowrap}
+.tf .n{white-space:nowrap}
+.gate.wait{background:var(--paper);color:var(--ink);border:1.5px dashed var(--ink)}
+.det{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px}
+.det h3{margin:0 0 4px;font:300 24px/1.2 var(--serif)}
+.det .sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.note2{white-space:pre-wrap;font:400 13px/1.55 var(--mono);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:0}
+.st{font:500 12px/1 var(--mono);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.st-done{background:var(--green-wash);color:var(--green)}
+.st-open{border:1.5px dashed var(--ink)}
+.st-blocked{background:var(--ink);color:var(--paper)}
+.st-kick{border:1px solid var(--rule);color:var(--ink-2)}
+.tl{display:block;width:100%;min-width:640px;height:auto}
+.tl text{font:400 13px var(--mono);fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.tl .z{font-size:11px}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;padding:18px}
+.tool textarea{width:100%;box-sizing:border-box;min-height:220px;font:400 12px/1.5 var(--mono);border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.tool .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tool button.ex,.tool button.go{border:1px solid var(--rule);border-radius:999px;background:var(--paper);padding:6px 12px;font:500 13px/1 var(--sans);cursor:pointer;color:var(--ink)}
+.tool button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.out{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;min-height:220px;font-size:14px;overflow:auto}
+.out .vd{font:300 26px/1.1 var(--serif);margin:0 0 8px}
+.out ul{margin:6px 0 10px;padding-left:18px}
+.out pre{font-size:11px;white-space:pre-wrap;word-break:break-all;margin:6px 0 0}
+.muted{color:var(--ink-2);font-size:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;font:500 12px/1.3 var(--mono);color:var(--ink-2);border-bottom:1px solid var(--rule);padding:8px 10px}
+table.t td{border-bottom:1px solid var(--rule-soft);padding:9px 10px;vertical-align:top}
+details summary{cursor:pointer;color:var(--ink-2);font-size:14px;margin-top:10px}
+@media (max-width:1000px){.sumbar{grid-template-columns:repeat(2,minmax(0,1fr))}.sumbar div:nth-child(3){border-left:0}.finds{grid-template-columns:1fr}.tool{grid-template-columns:1fr}}
+@media (max-width:640px){.pane{padding:18px}.sumbar b{font-size:32px}.sumbar div{padding:14px 18px}}
+</style></head><body><main>
+
+<div class="head">
+<h1>Bank onboarding kit</h1>
+<p class="lead">One command onboards a bank onto a deposit platform: it pulls the bank's FDIC profile, finds which system its staff sign in with, builds the bank's own SFTP drop and keys with Pulumi, sends a test file through it end to end, and writes the go-live checklist with the note for the bank's IT team.</p>
+</div>
+
+<section class="verdict" aria-labelledby="verdict-h">
+  <div class="vhead"><h2 id="verdict-h">Every member of one bank-owned deposit network</h2>
+  <div class="seg" role="radiogroup" aria-label="View"><button type="button" role="radio" aria-checked="true" data-v="net">Whole network&nbsp; <span>{{N_MEMBERS}}</span></button><button type="button" role="radio" aria-checked="false" data-v="runs">Onboarding runs&nbsp; <span>{{N_RUNS}}</span></button></div></div>
+  <div class="sumbar">
+    <div><b>{{N_MEMBERS}}</b><span>members on the public roster ({{AS_OF}})</span></div>
+    <div><b>{{N_COMMUNITY}}</b><span>active community banks (under $10B), sign-in checked</span></div>
+    <div><b>{{N_RUNS}}</b><span>onboarding runs on real bank profiles with stand-in keys, each torn down after</span></div>
+    <div><b>{{SMOKE_OK}}/{{N_RUNS}}</b><span>passed every SFTP smoke check ({{CHECKS}} checks, median run {{MED_SECS}} s)</span></div>
+  </div>
+  <div class="pane" id="v-net">
+    <p class="muted" style="margin:0 0 10px">How the {{N_LOOKED}} community banks with a website on file sign in, each segment to scale</p>
+    {{BAR}}
+    <div class="finds">
+      <div><b>{{PCT_ENTRA}}%</b><span>sign in straight to Microsoft Entra ID. Their SSO call starts with an Entra app registration, not a metadata file.</span></div>
+      <div><b>{{BIG_N}} banks</b><span>sign in through one shared {{BIG_KIND}}, so their SSO can likely be set up once for the group.</span></div>
+      <div><b>{{N_INACTIVE}}</b><span>roster members are no longer active in FDIC records, so an onboarding run for them stops at step one.</span></div>
+    </div>
+  </div>
+  <div class="pane" id="v-runs" hidden>
+    <div class="board" id="board">{{TILES}}</div>
+    <div class="det" id="det" aria-live="polite"></div>
+  </div>
+  <div class="legend"><span><i class="pass"></i>Smoke check passed</span><span><i class="fail"></i>Smoke check failed</span><span><span class="gate wait" style="min-height:20px;padding:0 8px;font-size:11px">BANK OWES</span> technical setup done, bank IT still owes an item</span></div>
+</section>
+
+<div class="layout">
+<div class="content">
+  <h2 id="run">What one run does</h2>
+  <p class="point"><code>onboard run --cert 4122</code> does six things in order, and stops at the first one that needs a person.</p>
+  <ol class="note">
+    <li><b>Profile.</b> FDIC BankFind: legal name, city, assets, website, and whether the charter is still active.</li>
+    <li><b>Sign-in.</b> The public Microsoft sign-in lookup for the bank's website domain (domain only, no account is tried) says whether staff use Entra ID directly or are handed to AD FS, Okta, Duo or Ping. For AD FS it reads the metadata the server publishes and checks it.</li>
+    <li><b>Key.</b> The SFTP public key bank IT sent is checked and normalized: keys broken across lines, SSH2 and PEM formats, short RSA keys, and private keys sent by mistake.</li>
+    <li><b>SFTP drop.</b> A Pulumi stack per bank: a fresh host key, one chrooted user whose only login is the bank's key, inbound and outbound folders.</li>
+    <li><b>Smoke test.</b> From the bank's side: the host key matches the recorded one, the key logs in, a file reaches the platform intact, an outbound file can be read, writes outside the folders fail, passwords and other keys are refused.</li>
+    <li><b>Checklist.</b> Each step with its owner and status, plus a note to bank IT listing exactly what is still needed.</li>
+  </ol>
+  <p class="note">In these runs the bank's key is a stand-in the kit generates, because banks' real keys are private. The profile and sign-in steps use each bank's public records.</p>
+
+  <h2 id="owed">What banks still owe after the kit runs</h2>
+  <p class="note">Across the {{N_RUNS}} runs, the technical setup finished every time. What is left is the part only the bank can do, and the kit names it before the kickoff call.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Item still owed by the bank</th><th>Runs</th></tr></thead><tbody>{{OWED_ROWS}}</tbody></table></div>
+
+  <h2 id="certs">AD FS signing certificates</h2>
+  <p class="note">{{N_ADFS}} community banks hand sign-in to one of {{N_ADFS_SERVERS}} AD FS servers; for {{N_ADFS_OK}} of them ({{N_ADFS_SERVERS_OK}} servers) the kit could read the published metadata. {{SOON}} have a signing certificate that ends within 45 days with no replacement published yet. AD FS usually publishes the next one about 20 days ahead, so this is routine; it just means SSO testing should not straddle the switch. Each dot is one bank.</p>
+  {{TIMELINE}}
+
+  <h2 id="shared">Banks that share a sign-in system</h2>
+  <p class="note">{{N_SHARED_BANKS}} banks sit in {{N_SHARED_GROUPS}} groups that share one Entra tenant or one federation server, often sister banks under one holding company. Each group can likely share one SSO setup.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Banks in the group</th><th>Sign-in</th></tr></thead><tbody>{{SHARED_ROWS}}</tbody></table></div>
+
+  <h2 id="roster">Roster members the FDIC lists as inactive</h2>
+  <div class="scroll"><table class="t"><thead><tr><th>FDIC cert</th><th>State</th><th>Flag</th><th>FDIC end date</th></tr></thead><tbody>{{INACTIVE_ROWS}}</tbody></table></div>
+
+  <h2 id="try">Check a key or metadata yourself</h2>
+  <p class="note">The same Python checks the kit runs, loaded in your browser (Pyodide). Nothing you paste leaves the page.</p>
+  <div class="tool">
+    <div>
+      <div class="seg" role="radiogroup" aria-label="What to check" id="kind"><button type="button" role="radio" aria-checked="true" data-k="key">SSH public key</button><button type="button" role="radio" aria-checked="false" data-k="sso">SAML metadata</button></div>
+      <div class="row" id="exrow"></div>
+      <textarea id="inp" spellcheck="false" aria-label="Paste here"></textarea>
+      <div class="row"><button class="go" type="button" id="go">Run the check</button></div>
+    </div>
+    <div class="out" id="out"><p class="muted">Pick an example or paste your own, then run the check. The first run loads Python, which takes a few seconds.</p></div>
+  </div>
+</div>
+
+<aside class="side" aria-label="About this build">
+  <nav aria-label="On this page"><a href="#run">What one run does</a><a href="#owed">What banks still owe</a><a href="#certs">AD FS certificates</a><a href="#shared">Shared sign-in systems</a><a href="#roster">Inactive roster members</a><a href="#try">Check a key or metadata</a></nav>
+  <div><h3>Data</h3><p>Public: the deposit network's member roster (nbid.com/bank-list, {{AS_OF}}), FDIC BankFind profiles, Microsoft's public sign-in discovery, and AD FS metadata the banks' servers publish. Banks are shown by FDIC certificate number; names, tenant IDs and sign-in hostnames are left out. Stand-in: each run's SFTP key. Synthetic: the examples in the checker. Run {{GEN}}.</p></div>
+  <div><h3>Run it yourself</h3><p>Python 3.10+, Docker and the Pulumi CLI. No cloud account.</p><pre>pip install -e .
+onboard run --cert 4122</pre></div>
+  <div><a class="pill" href="https://github.com/pg2342-hub/bank-onboarding-kit">Code on GitHub</a></div>
+</aside>
+</div>
+</main>
+<script>
+const RUNS={{RUNS_JSON}};
+const EX={{EXAMPLES_JSON}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('.vhead .seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.vhead .seg button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));
+  document.getElementById('v-net').hidden=b.dataset.v!=='net';
+  document.getElementById('v-runs').hidden=b.dataset.v!=='runs';
+}));
+const ST={'done':['st-done','done'],'open':['st-open','open'],'blocked':['st-blocked','blocked'],'at kickoff':['st-kick','at kickoff']};
+function show(i){
+  document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.i==i)));
+  const r=RUNS[i];
+  const rows=r.steps.map(s=>`<tr><td>${esc(s.step)}</td><td>${esc(s.owner)}</td><td><span class="st ${ST[s.status][0]}">${ST[s.status][1]}</span></td><td>${esc(s.detail)}</td></tr>`).join('');
+  const smoke=r.smoke.map(s=>`<li>${s.ok?'Passed':'Failed'}: ${esc(s.name)} <span class="muted">(${esc(s.detail)})</span></li>`).join('');
+  const sso=r.sso?`<details><summary>SSO metadata check (${esc(r.sso.verdict)})</summary><pre class="note2">${esc(JSON.stringify({entity_id:r.sso.entity_id,sso_url:r.sso.sso_url,certs:r.sso.certs,findings:r.sso.findings},null,1))}</pre></details>`:'';
+  document.getElementById('det').innerHTML=`<h3>${esc(r.who)}</h3><p class="sub">${esc(r.tier)} · signs in with ${esc(r.provider)} · run took ${esc(r.seconds)} s</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Step</th><th>Owner</th><th>Status</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h3 style="font-size:18px;margin-top:18px">Draft note to bank IT</h3><pre class="note2">${esc(r.note)}</pre>
+  <details><summary>Smoke test, step by step</summary><ul>${smoke}</ul></details>${sso}`;
+}
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>show(t.dataset.i)));
+if(RUNS.length)show(0);
+
+let kind='key',py=null;
+const inp=document.getElementById('inp'),out=document.getElementById('out');
+function exrow(){document.getElementById('exrow').innerHTML=EX[kind].map((e,i)=>`<button class="ex" type="button" data-e="${i}">${esc(e[0])}</button>`).join('');
+  document.querySelectorAll('.ex').forEach(b=>b.addEventListener('click',()=>{inp.value=EX[kind][b.dataset.e][1];}));}
+document.querySelectorAll('#kind button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#kind button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));kind=b.dataset.k;inp.value=EX[kind][0][1];exrow();}));
+exrow();inp.value=EX.key[0][1];
+async function load(){
+  if(py)return py;
+  out.innerHTML='<p class="muted">Loading Python in your browser...</p>';
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  py=await loadPyodide();
+  await py.loadPackage(['cryptography','micropip']);
+  await py.runPythonAsync("import micropip\nawait micropip.install('defusedxml')");
+  py.FS.mkdir('/onboard');py.FS.writeFile('/onboard/__init__.py','');
+  for(const f of ['sshkey.py','sso.py']){py.FS.writeFile('/onboard/'+f,await (await fetch('py/'+f)).text());}
+  py.runPython("import sys; sys.path.insert(0,'/')");
+  return py;
+}
+document.getElementById('go').addEventListener('click',async()=>{
+  try{
+    const p=await load();
+    p.globals.set('TXT',inp.value);
+    const code=kind==='key'?"import json; from onboard import sshkey; json.dumps(sshkey.check(TXT).to_dict())":"import json; from onboard import sso; json.dumps(sso.check(TXT,'Example Bank','examplebank.com').to_dict())";
+    const r=JSON.parse(p.runPython(code));
+    if(kind==='key'){
+      out.innerHTML=`<p class="vd">${esc(r.verdict)}</p>${r.key_type?`<p class="muted">${esc(r.key_type)} ${r.bits?esc(r.bits)+' bits':''} ${esc(r.fingerprint)}</p>`:''}<ul>${r.findings.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${r.ask_bank?`<p><b>Ask the bank:</b> ${esc(r.ask_bank)}</p>`:''}${r.openssh_line?`<p class="muted">Line stored for the SFTP user</p><pre>${esc(r.openssh_line)}</pre>`:''}`;
+    }else{
+      out.innerHTML=`<p class="vd">${esc(r.verdict)}</p><ul>${r.findings.map(f=>`<li>${esc(f.level)}: ${esc(f.text)}</li>`).join('')||'<li>No findings.</li>'}</ul>${r.certs.length?`<p class="muted">${r.certs.map(c=>esc(c.key)+', ends '+esc(c.not_after)).join('; ')}</p>`:''}${r.ask_bank.length?`<p><b>Ask the bank:</b> ${r.ask_bank.map(esc).join(' ')}</p>`:''}${Object.keys(r.auth0_connection).length?`<p class="muted">Auth0 connection, ready to create</p><pre>${esc(JSON.stringify(r.auth0_connection,(k,v)=>k==='signingCert'?v.slice(0,40)+'...':v,1))}</pre>`:''}`;
+    }
+  }catch(e){out.innerHTML='<p>Could not run the check: '+esc(e.message||e)+'</p>';}
+});
+</script></body></html>
