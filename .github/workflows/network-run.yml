@@ -1,0 +1,32 @@
+name: network-run
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: Community banks to onboard end to end
+        default: "30"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pulumi/actions@v6
+      - run: pip install -e .
+      - name: Survey the network and onboard a sample
+        env:
+          PULUMI_CONFIG_PASSPHRASE: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: python scripts/batch.py --sample "${{ github.event.inputs.sample || '30' }}"
+      - name: Save aggregate results and the sample runs
+        run: |
+          git config user.name "Pranav Gudise"
+          git config user.email "273664482+pg2342-hub@users.noreply.github.com"
+          git add data/summary.json runs
+          git commit -m "Network run $(date -u +%Y-%m-%d)" || exit 0
+          git pull --rebase -q origin main
+          git push origin HEAD:main

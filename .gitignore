@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.pulumi-state/
+.pytest_cache/
+out/
+data/roster.csv
+data/survey.json
+onboard/__pycache__/
