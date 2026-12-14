@@ -1,0 +1,121 @@
+{
+ "cert": 57058,
+ "profile": {
+  "cert": 57058,
+  "state": "AR",
+  "assets_thousands": 309238,
+  "tier": "community",
+  "tier_label": "under $10B",
+  "active": true
+ },
+ "idp": {
+  "provider": "entra",
+  "auth0_strategy": "waad"
+ },
+ "ssh_key": {
+  "verdict": "accept",
+  "key_type": "ssh-ed25519",
+  "findings": [
+   "OpenSSH public key, accepted as sent."
+  ]
+ },
+ "stand_in_key": true,
+ "sftp": {
+  "stack": "fi-57058",
+  "username": "fi57058",
+  "host_key_fingerprint": "SHA256:+zhRMkvN+yWmThCsYd7fmZKvzSar789eIARuIaWK43U"
+ },
+ "smoke": {
+  "passed": true,
+  "steps": [
+   {
+    "name": "host key matches the one recorded at provisioning",
+    "ok": true,
+    "detail": "SHA256:+zhRMkvN+yWmThCsYd7fmZKvzSar789eIARuIaWK43U"
+   },
+   {
+    "name": "bank key logs in",
+    "ok": true,
+    "detail": "fi57058@127.0.0.1:23027"
+   },
+   {
+    "name": "file written to inbound arrives intact on the platform side",
+    "ok": true,
+    "detail": "sha256 2138abda9611... bank side, 2138abda9611... platform side"
+   },
+   {
+    "name": "file the platform puts in outbound can be read by the bank",
+    "ok": true,
+    "detail": "22 bytes read"
+   },
+   {
+    "name": "bank cannot write outside its folders",
+    "ok": true,
+    "detail": "refused (PermissionError)"
+   },
+   {
+    "name": "server offers public-key login only",
+    "ok": true,
+    "detail": "offered: publickey"
+   },
+   {
+    "name": "a key that is not on file is refused",
+    "ok": true,
+    "detail": "refused"
+   }
+  ],
+  "seconds": 0.48
+ },
+ "torn_down": true,
+ "error": null,
+ "checklist": {
+  "state": "waiting on bank",
+  "steps": [
+   {
+    "step": "Institution found in FDIC records",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Active FDIC institution, community tier (under $10B)."
+   },
+   {
+    "step": "Identity provider identified",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Microsoft Entra ID; Auth0 strategy waad."
+   },
+   {
+    "step": "Entra app registration for SSO",
+    "owner": "Bank IT",
+    "status": "open",
+    "detail": "Bank IT registers an app in Entra and shares the client ID; the secret comes over a secure file share."
+   },
+   {
+    "step": "SFTP public key checked",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Stand-in test key (the bank's own key replaces it). OpenSSH public key, accepted as sent."
+   },
+   {
+    "step": "SFTP drop provisioned",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Pulumi stack fi-57058, user fi57058, host key SHA256:+zhRMkvN+yWmThCsYd7fmZKvzSar789eIARuIaWK43U."
+   },
+   {
+    "step": "SFTP smoke test",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "7 of 7 checks passed."
+   },
+   {
+    "step": "Digital banking integration (for example Q2)",
+    "owner": "Bank + vendor",
+    "status": "at kickoff",
+    "detail": "Confirm the bank's digital banking provider and schedule the integration."
+   }
+  ],
+  "note_to_bank_it": "Your SFTP drop is ready: user fi57058, inbound/ for files you send, outbound/ for files we send.\nOn first connect, check that the server's host key is SHA256:+zhRMkvN+yWmThCsYd7fmZKvzSar789eIARuIaWK43U.\nTo finish setup we need:\n1. Please register an app for us in Microsoft Entra ID and send the client ID. We will send the redirect URL."
+ },
+ "seconds": 4.1,
+ "started": "2026-12-14T07:50:16+00:00"
+}

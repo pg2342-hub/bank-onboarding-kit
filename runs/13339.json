@@ -1,0 +1,121 @@
+{
+ "cert": 13339,
+ "profile": {
+  "cert": 13339,
+  "state": "OH",
+  "assets_thousands": 1604947,
+  "tier": "community",
+  "tier_label": "under $10B",
+  "active": true
+ },
+ "idp": {
+  "provider": "duo",
+  "auth0_strategy": "samlp"
+ },
+ "ssh_key": {
+  "verdict": "accept",
+  "key_type": "ssh-ed25519",
+  "findings": [
+   "OpenSSH public key, accepted as sent."
+  ]
+ },
+ "stand_in_key": true,
+ "sftp": {
+  "stack": "fi-13339",
+  "username": "fi13339",
+  "host_key_fingerprint": "SHA256:lu/SV3x1QITDL7KzOG2giixO1Wgj8PWLjx4K/k0mDbk"
+ },
+ "smoke": {
+  "passed": true,
+  "steps": [
+   {
+    "name": "host key matches the one recorded at provisioning",
+    "ok": true,
+    "detail": "SHA256:lu/SV3x1QITDL7KzOG2giixO1Wgj8PWLjx4K/k0mDbk"
+   },
+   {
+    "name": "bank key logs in",
+    "ok": true,
+    "detail": "fi13339@127.0.0.1:23001"
+   },
+   {
+    "name": "file written to inbound arrives intact on the platform side",
+    "ok": true,
+    "detail": "sha256 79ad470d6e03... bank side, 79ad470d6e03... platform side"
+   },
+   {
+    "name": "file the platform puts in outbound can be read by the bank",
+    "ok": true,
+    "detail": "22 bytes read"
+   },
+   {
+    "name": "bank cannot write outside its folders",
+    "ok": true,
+    "detail": "refused (PermissionError)"
+   },
+   {
+    "name": "server offers public-key login only",
+    "ok": true,
+    "detail": "offered: publickey"
+   },
+   {
+    "name": "a key that is not on file is refused",
+    "ok": true,
+    "detail": "refused"
+   }
+  ],
+  "seconds": 0.49
+ },
+ "torn_down": true,
+ "error": null,
+ "checklist": {
+  "state": "waiting on bank",
+  "steps": [
+   {
+    "step": "Institution found in FDIC records",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Active FDIC institution, community tier (under $10B)."
+   },
+   {
+    "step": "Identity provider identified",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Duo SSO; Auth0 strategy samlp."
+   },
+   {
+    "step": "Relying party trust for SSO",
+    "owner": "Bank IT",
+    "status": "open",
+    "detail": "Bank IT adds the platform as a SAML relying party, using the service provider metadata we send."
+   },
+   {
+    "step": "SFTP public key checked",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Stand-in test key (the bank's own key replaces it). OpenSSH public key, accepted as sent."
+   },
+   {
+    "step": "SFTP drop provisioned",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Pulumi stack fi-13339, user fi13339, host key SHA256:lu/SV3x1QITDL7KzOG2giixO1Wgj8PWLjx4K/k0mDbk."
+   },
+   {
+    "step": "SFTP smoke test",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "7 of 7 checks passed."
+   },
+   {
+    "step": "Digital banking integration (for example Q2)",
+    "owner": "Bank + vendor",
+    "status": "at kickoff",
+    "detail": "Confirm the bank's digital banking provider and schedule the integration."
+   }
+  ],
+  "note_to_bank_it": "Your SFTP drop is ready: user fi13339, inbound/ for files you send, outbound/ for files we send.\nOn first connect, check that the server's host key is SHA256:lu/SV3x1QITDL7KzOG2giixO1Wgj8PWLjx4K/k0mDbk.\nTo finish setup we need:\n1. Please add us as a SAML relying party using the service provider metadata attached.\n2. Please send your identity provider's SAML metadata URL."
+ },
+ "seconds": 4.2,
+ "started": "2026-12-14T07:48:26+00:00"
+}

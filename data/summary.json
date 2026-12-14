@@ -1,0 +1,199 @@
+{
+ "generated": "2026-12-14T07:47:56+00:00",
+ "roster_as_of": "December 7, 2026",
+ "members": 945,
+ "fdic_active": 942,
+ "tiers": {
+  "community": 863,
+  "regional": 64,
+  "super-regional": 15
+ },
+ "community_active": 863,
+ "community_with_domain": 863,
+ "no_website": 0,
+ "providers": {
+  "entra": 755,
+  "none": 55,
+  "adfs": 25,
+  "okta": 12,
+  "ping": 1,
+  "other-federated": 6,
+  "duo": 9
+ },
+ "shared_groups": [
+  {
+   "banks": 15,
+   "provider": "adfs"
+  },
+  {
+   "banks": 4,
+   "provider": "entra"
+  },
+  {
+   "banks": 2,
+   "provider": "entra"
+  },
+  {
+   "banks": 2,
+   "provider": "entra"
+  },
+  {
+   "banks": 2,
+   "provider": "entra"
+  },
+  {
+   "banks": 2,
+   "provider": "entra"
+  },
+  {
+   "banks": 2,
+   "provider": "entra"
+  }
+ ],
+ "adfs_banks": 25,
+ "adfs_servers": 11,
+ "adfs_metadata_read": 24,
+ "adfs_servers_read": 10,
+ "adfs_certs": [
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 38,
+   "no_replacement_yet": true,
+   "group_size": 15
+  },
+  {
+   "days_left": 183,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 250,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 273,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 281,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 303,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 352,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 453,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 884,
+   "no_replacement_yet": false,
+   "group_size": 1
+  },
+  {
+   "days_left": 933,
+   "no_replacement_yet": false,
+   "group_size": 1
+  }
+ ],
+ "inactive": [
+  {
+   "cert": 58789,
+   "state": "MI",
+   "flag": "inactive in FDIC records",
+   "end_date": "11/02/2026"
+  },
+  {
+   "cert": 22319,
+   "state": "MO",
+   "flag": "inactive in FDIC records",
+   "end_date": "10/24/2026"
+  },
+  {
+   "cert": 14207,
+   "state": "IA",
+   "flag": "inactive in FDIC records",
+   "end_date": "12/01/2026"
+  }
+ ]
+}

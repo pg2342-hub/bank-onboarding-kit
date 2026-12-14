@@ -1,0 +1,115 @@
+{
+ "cert": 21752,
+ "profile": {
+  "cert": 21752,
+  "state": "OK",
+  "assets_thousands": 89225,
+  "tier": "community",
+  "tier_label": "under $10B",
+  "active": true
+ },
+ "idp": {
+  "provider": "none",
+  "auth0_strategy": "samlp"
+ },
+ "ssh_key": {
+  "verdict": "accept",
+  "key_type": "ssh-ed25519",
+  "findings": [
+   "OpenSSH public key, accepted as sent."
+  ]
+ },
+ "stand_in_key": true,
+ "sftp": {
+  "stack": "fi-21752",
+  "username": "fi21752",
+  "host_key_fingerprint": "SHA256:BXs/uTcrpQeABIs0hUY2c7/eqHPpnRfPWcYaAOPwlGg"
+ },
+ "smoke": {
+  "passed": true,
+  "steps": [
+   {
+    "name": "host key matches the one recorded at provisioning",
+    "ok": true,
+    "detail": "SHA256:BXs/uTcrpQeABIs0hUY2c7/eqHPpnRfPWcYaAOPwlGg"
+   },
+   {
+    "name": "bank key logs in",
+    "ok": true,
+    "detail": "fi21752@127.0.0.1:23010"
+   },
+   {
+    "name": "file written to inbound arrives intact on the platform side",
+    "ok": true,
+    "detail": "sha256 13ee686f848d... bank side, 13ee686f848d... platform side"
+   },
+   {
+    "name": "file the platform puts in outbound can be read by the bank",
+    "ok": true,
+    "detail": "22 bytes read"
+   },
+   {
+    "name": "bank cannot write outside its folders",
+    "ok": true,
+    "detail": "refused (PermissionError)"
+   },
+   {
+    "name": "server offers public-key login only",
+    "ok": true,
+    "detail": "offered: publickey"
+   },
+   {
+    "name": "a key that is not on file is refused",
+    "ok": true,
+    "detail": "refused"
+   }
+  ],
+  "seconds": 0.48
+ },
+ "torn_down": true,
+ "error": null,
+ "checklist": {
+  "state": "waiting on bank",
+  "steps": [
+   {
+    "step": "Institution found in FDIC records",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Active FDIC institution, community tier (under $10B)."
+   },
+   {
+    "step": "Identity provider identified",
+    "owner": "Bank IT",
+    "status": "open",
+    "detail": "no Microsoft 365 tenant found. Ask which provider staff sign in with."
+   },
+   {
+    "step": "SFTP public key checked",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Stand-in test key (the bank's own key replaces it). OpenSSH public key, accepted as sent."
+   },
+   {
+    "step": "SFTP drop provisioned",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Pulumi stack fi-21752, user fi21752, host key SHA256:BXs/uTcrpQeABIs0hUY2c7/eqHPpnRfPWcYaAOPwlGg."
+   },
+   {
+    "step": "SFTP smoke test",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "7 of 7 checks passed."
+   },
+   {
+    "step": "Digital banking integration (for example Q2)",
+    "owner": "Bank + vendor",
+    "status": "at kickoff",
+    "detail": "Confirm the bank's digital banking provider and schedule the integration."
+   }
+  ],
+  "note_to_bank_it": "Your SFTP drop is ready: user fi21752, inbound/ for files you send, outbound/ for files we send.\nOn first connect, check that the server's host key is SHA256:BXs/uTcrpQeABIs0hUY2c7/eqHPpnRfPWcYaAOPwlGg.\nTo finish setup we need:\n1. Which system do your staff sign in with (for example Microsoft Entra ID, AD FS, Okta)? Please send its SAML metadata."
+ },
+ "seconds": 4.1,
+ "started": "2026-12-14T07:49:05+00:00"
+}

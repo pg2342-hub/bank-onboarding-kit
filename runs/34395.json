@@ -1,0 +1,137 @@
+{
+ "cert": 34395,
+ "profile": {
+  "cert": 34395,
+  "state": "IL",
+  "assets_thousands": 5075879,
+  "tier": "community",
+  "tier_label": "under $10B",
+  "active": true
+ },
+ "idp": {
+  "provider": "adfs",
+  "auth0_strategy": "adfs"
+ },
+ "ssh_key": {
+  "verdict": "accept",
+  "key_type": "ssh-ed25519",
+  "findings": [
+   "OpenSSH public key, accepted as sent."
+  ]
+ },
+ "stand_in_key": true,
+ "sftp": {
+  "stack": "fi-34395",
+  "username": "fi34395",
+  "host_key_fingerprint": "SHA256:ACVrmEx5XfQt7OAWWSiJnlquzn1x4Oa5TYG7e0ce7HU"
+ },
+ "smoke": {
+  "passed": true,
+  "steps": [
+   {
+    "name": "host key matches the one recorded at provisioning",
+    "ok": true,
+    "detail": "SHA256:ACVrmEx5XfQt7OAWWSiJnlquzn1x4Oa5TYG7e0ce7HU"
+   },
+   {
+    "name": "bank key logs in",
+    "ok": true,
+    "detail": "fi34395@127.0.0.1:23013"
+   },
+   {
+    "name": "file written to inbound arrives intact on the platform side",
+    "ok": true,
+    "detail": "sha256 cd2e591cabd7... bank side, cd2e591cabd7... platform side"
+   },
+   {
+    "name": "file the platform puts in outbound can be read by the bank",
+    "ok": true,
+    "detail": "22 bytes read"
+   },
+   {
+    "name": "bank cannot write outside its folders",
+    "ok": true,
+    "detail": "refused (PermissionError)"
+   },
+   {
+    "name": "server offers public-key login only",
+    "ok": true,
+    "detail": "offered: publickey"
+   },
+   {
+    "name": "a key that is not on file is refused",
+    "ok": true,
+    "detail": "refused"
+   }
+  ],
+  "seconds": 0.47
+ },
+ "torn_down": true,
+ "error": null,
+ "checklist": {
+  "state": "waiting on bank",
+  "steps": [
+   {
+    "step": "Institution found in FDIC records",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Active FDIC institution, community tier (under $10B)."
+   },
+   {
+    "step": "Identity provider identified",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "AD FS (on premises); Auth0 strategy adfs."
+   },
+   {
+    "step": "SSO metadata checked",
+    "owner": "Platform",
+    "status": "open",
+    "detail": "Auth0 connection drafted. Signing certificate ends in 38 days (2027-01-21) and no replacement is published yet. AD FS automatic rollover usually publishes the next one about 20 days ahead, so plan SSO testing around the switch."
+   },
+   {
+    "step": "Relying party trust for SSO",
+    "owner": "Bank IT",
+    "status": "open",
+    "detail": "Bank IT adds the platform as a SAML relying party, using the service provider metadata we send."
+   },
+   {
+    "step": "SFTP public key checked",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Stand-in test key (the bank's own key replaces it). OpenSSH public key, accepted as sent."
+   },
+   {
+    "step": "SFTP drop provisioned",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Pulumi stack fi-34395, user fi34395, host key SHA256:ACVrmEx5XfQt7OAWWSiJnlquzn1x4Oa5TYG7e0ce7HU."
+   },
+   {
+    "step": "SFTP smoke test",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "7 of 7 checks passed."
+   },
+   {
+    "step": "Digital banking integration (for example Q2)",
+    "owner": "Bank + vendor",
+    "status": "at kickoff",
+    "detail": "Confirm the bank's digital banking provider and schedule the integration."
+   }
+  ],
+  "note_to_bank_it": "Your SFTP drop is ready: user fi34395, inbound/ for files you send, outbound/ for files we send.\nOn first connect, check that the server's host key is SHA256:ACVrmEx5XfQt7OAWWSiJnlquzn1x4Oa5TYG7e0ce7HU.\nTo finish setup we need:\n1. Your signing certificate ends on 2027-01-21. Is automatic rollover on, or will you publish the new one by hand?\n2. Please add us as a SAML relying party using the service provider metadata attached."
+ },
+ "seconds": 4.2,
+ "started": "2026-12-14T07:49:17+00:00",
+ "sso": {
+  "verdict": "ready-with-notes",
+  "findings": [
+   {
+    "level": "warn",
+    "text": "Signing certificate ends in 38 days (2027-01-21) and no replacement is published yet. AD FS automatic rollover usually publishes the next one about 20 days ahead, so plan SSO testing around the switch."
+   }
+  ],
+  "auth0_strategy": "adfs"
+ }
+}

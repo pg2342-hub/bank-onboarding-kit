@@ -1,0 +1,121 @@
+{
+ "cert": 32612,
+ "profile": {
+  "cert": 32612,
+  "state": "OH",
+  "assets_thousands": 4252086,
+  "tier": "community",
+  "tier_label": "under $10B",
+  "active": true
+ },
+ "idp": {
+  "provider": "okta",
+  "auth0_strategy": "okta"
+ },
+ "ssh_key": {
+  "verdict": "accept",
+  "key_type": "ssh-ed25519",
+  "findings": [
+   "OpenSSH public key, accepted as sent."
+  ]
+ },
+ "stand_in_key": true,
+ "sftp": {
+  "stack": "fi-32612",
+  "username": "fi32612",
+  "host_key_fingerprint": "SHA256:smNqsSs0oWsBQoYnXxN6/rsotUoN6ogBEBpRlaRqcbk"
+ },
+ "smoke": {
+  "passed": true,
+  "steps": [
+   {
+    "name": "host key matches the one recorded at provisioning",
+    "ok": true,
+    "detail": "SHA256:smNqsSs0oWsBQoYnXxN6/rsotUoN6ogBEBpRlaRqcbk"
+   },
+   {
+    "name": "bank key logs in",
+    "ok": true,
+    "detail": "fi32612@127.0.0.1:23004"
+   },
+   {
+    "name": "file written to inbound arrives intact on the platform side",
+    "ok": true,
+    "detail": "sha256 ad2d71bf8af2... bank side, ad2d71bf8af2... platform side"
+   },
+   {
+    "name": "file the platform puts in outbound can be read by the bank",
+    "ok": true,
+    "detail": "22 bytes read"
+   },
+   {
+    "name": "bank cannot write outside its folders",
+    "ok": true,
+    "detail": "refused (PermissionError)"
+   },
+   {
+    "name": "server offers public-key login only",
+    "ok": true,
+    "detail": "offered: publickey"
+   },
+   {
+    "name": "a key that is not on file is refused",
+    "ok": true,
+    "detail": "refused"
+   }
+  ],
+  "seconds": 0.5
+ },
+ "torn_down": true,
+ "error": null,
+ "checklist": {
+  "state": "waiting on bank",
+  "steps": [
+   {
+    "step": "Institution found in FDIC records",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Active FDIC institution, community tier (under $10B)."
+   },
+   {
+    "step": "Identity provider identified",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Okta; Auth0 strategy okta."
+   },
+   {
+    "step": "Okta app for SSO",
+    "owner": "Bank IT",
+    "status": "open",
+    "detail": "Bank IT creates an OIDC app in Okta and shares the client ID."
+   },
+   {
+    "step": "SFTP public key checked",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Stand-in test key (the bank's own key replaces it). OpenSSH public key, accepted as sent."
+   },
+   {
+    "step": "SFTP drop provisioned",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "Pulumi stack fi-32612, user fi32612, host key SHA256:smNqsSs0oWsBQoYnXxN6/rsotUoN6ogBEBpRlaRqcbk."
+   },
+   {
+    "step": "SFTP smoke test",
+    "owner": "Platform",
+    "status": "done",
+    "detail": "7 of 7 checks passed."
+   },
+   {
+    "step": "Digital banking integration (for example Q2)",
+    "owner": "Bank + vendor",
+    "status": "at kickoff",
+    "detail": "Confirm the bank's digital banking provider and schedule the integration."
+   }
+  ],
+  "note_to_bank_it": "Your SFTP drop is ready: user fi32612, inbound/ for files you send, outbound/ for files we send.\nOn first connect, check that the server's host key is SHA256:smNqsSs0oWsBQoYnXxN6/rsotUoN6ogBEBpRlaRqcbk.\nTo finish setup we need:\n1. Please create an OIDC app for us in Okta and send the client ID. We will send the redirect URL."
+ },
+ "seconds": 4.6,
+ "started": "2026-12-14T07:48:38+00:00"
+}
