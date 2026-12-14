@@ -61,6 +61,8 @@ def _from_rfc4716(text: str) -> tuple[str | None, str | None]:
             continue
         body.append(l)
     b64 = "".join(body)
+    if not b64:
+        return None, None
     try:
         blob = base64.b64decode(b64, validate=True)
         ktype = blob[4 : 4 + int.from_bytes(blob[:4], "big")].decode()
@@ -70,33 +72,33 @@ def _from_rfc4716(text: str) -> tuple[str | None, str | None]:
 
 
 def _rejoin_wrapped(text: str) -> str | None:
-    """An OpenSSH key an email client broke across lines."""
+    """An OpenSSH key an email client broke across lines (the comment may be any words)."""
     m = re.match(r"^\s*(ssh-[a-z0-9-]+|ecdsa-sha2-nistp\d+)\s+(.*)$", text, re.S)
     if not m:
         return None
-    rest = m.group(2).strip().split()
-    if not rest:
-        return None
-    # Base64 chunks are everything up to the first token that cannot be base64.
-    chunks, comment = [], []
-    for tok in rest:
-        if not comment and re.fullmatch(r"[A-Za-z0-9+/=]+", tok):
-            chunks.append(tok)
-        else:
-            comment.append(tok)
-    line = f"{m.group(1)} {''.join(chunks)}"
-    if comment:
-        line += " " + " ".join(comment)
-    return line
+    ktype, toks = m.group(1), m.group(2).split()
+    for n in range(len(toks), 0, -1):
+        b64 = "".join(toks[:n])
+        if not re.fullmatch(r"[A-Za-z0-9+/=]+", b64):
+            continue
+        try:
+            blob = base64.b64decode(b64, validate=True)
+            name = blob[4 : 4 + int.from_bytes(blob[:4], "big")].decode()
+        except Exception:  # noqa: BLE001
+            continue
+        if name == ktype:
+            rest = " ".join(toks[n:])
+            return f"{ktype} {b64}" + (f" {rest}" if rest else "")
+    return None
 
 
 def check(submission: str) -> KeyCheck:
-    text = submission.replace("\r\n", "\n").strip()
+    text = submission.replace("\ufeff", "").replace("\r\n", "\n").strip()
     if not text:
         return KeyCheck("reject", findings=["Empty submission."], ask_bank="Please send the SFTP public key.")
 
     # 1. A private key must never be used, and the bank should make a new one.
-    if any(m in text for m in PRIVATE_MARKERS) and "PUBLIC KEY" not in text.split("\n", 1)[0]:
+    if any(m in text for m in PRIVATE_MARKERS):
         if "PuTTY-User-Key-File" in text:
             what = "a PuTTY .ppk file, which contains the private key"
         else:
@@ -113,6 +115,11 @@ def check(submission: str) -> KeyCheck:
 
     findings: list[str] = []
     line = None
+    starts = re.findall(r"(?m)(?:^|\s)(ssh-(?:ed25519|rsa|dss)|ecdsa-sha2-nistp\d+)\s+AAAA", text)
+    blocks = text.count("BEGIN SSH2 PUBLIC KEY") + text.count("BEGIN PUBLIC KEY") + text.count("BEGIN RSA PUBLIC KEY")
+    if len(starts) + blocks > 1:
+        return KeyCheck("reject", findings=[f"{len(starts) + blocks} keys in one submission."],
+                        ask_bank="We received more than one key. Please send the one key for the SFTP connection.")
     if text.startswith("---- BEGIN SSH2 PUBLIC KEY"):
         line, comment = _from_rfc4716(text)
         if line is None:
